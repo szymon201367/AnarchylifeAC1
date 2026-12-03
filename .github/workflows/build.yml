@@ -1,0 +1,44 @@
+
+name: Build AnarchyLifeAC
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobierz projekt
+        uses: actions/checkout@v4
+
+      - name: Ustaw Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Przygotuj Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Rozpakuj projekt
+        run: |
+          unzip -q AnarchyLifeAC-PROjekt.zip -d project
+
+      - name: Zbuduj plugin
+        run: |
+          sed -i 's/26.2.build.130-stable/26.2.build.+/' project/build.gradle.kts
+          cd project
+          gradle build --no-daemon
+
+      - name: Udostepnij JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnarchyLifeAC-JAR
+          path: project/build/libs/*.jar
